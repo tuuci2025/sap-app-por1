@@ -130,11 +130,15 @@ const Index = () => {
   };
 
   const handleToggleAll = () => {
-    if (allSelected) {
-      setSelectedKeys(new Set());
-    } else {
-      setSelectedKeys(new Set(filteredRows.map(rowKey)));
-    }
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (allSelected) {
+        filteredRows.forEach((r) => next.delete(rowKey(r)));
+      } else {
+        filteredRows.forEach((r) => next.add(rowKey(r)));
+      }
+      return next;
+    });
   };
 
   const selectedRows = rows
