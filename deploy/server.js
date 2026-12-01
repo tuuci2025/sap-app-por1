@@ -308,9 +308,13 @@ app.get('/api/por1/open-rows', async (req, res) => {
         T0.Price, T0.LineTotal, T0.WhsCode,
         ISNULL(CAST(T0.BlockNum AS NVARCHAR), '') AS BlockNum,
         ISNULL(T1.NumAtCard, '') AS NumAtCard,
-        ISNULL(T1.U_PO_Notes_Intern, '') AS U_PO_Notes_Intern
+        ISNULL(T1.U_PO_Notes_Intern, '') AS U_PO_Notes_Intern,
+        CASE WHEN T1.Comments LIKE '%Vietnam%' THEN 'Vietnam' ELSE 'USA' END AS ShippedFrom,
+        ISNULL(SHP.TrnspName, '') AS ShipMethodPO,
+        ISNULL(CONVERT(VARCHAR(10), T1.U_U_PO_OriginalDate, 23), '') AS ConfirmedDatePO
       FROM POR1 T0
       INNER JOIN OPOR T1 ON T1.DocEntry = T0.DocEntry
+      LEFT JOIN OSHP SHP ON SHP.TrnspCode = T1.TrnspCode
       WHERE T1.DocStatus = 'O'
         AND T0.LineStatus = 'O'
         AND T0.OpenQty > 0

@@ -3,7 +3,7 @@ import { POR1Row } from "@/types/por1";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 
-type SortKey = "DocNum" | "CardName" | "ItemCode" | "Dscription" | "OpenQty" | "Price" | "LineTotal" | "ShipDate" | "WhsCode" | "BlockNum" | "NumAtCard" | "U_PO_Notes_Intern";
+type SortKey = "DocNum" | "CardName" | "ItemCode" | "Dscription" | "OpenQty" | "Price" | "LineTotal" | "ShipDate" | "WhsCode" | "BlockNum" | "NumAtCard" | "U_PO_Notes_Intern" | "ShippedFrom" | "ShipMethodPO" | "ConfirmedDatePO";
 type SortDir = "asc" | "desc";
 
 interface POR1TableProps {
@@ -30,18 +30,21 @@ function getDateClass(dateStr: string): string {
 
 const DEFAULT_WIDTHS: Record<string, number> = {
   checkbox: 34,
-  DocNum: 62,
-  CardName: 130,
-  ItemCode: 110,
-  Dscription: 140,
-  OpenQty: 62,
-  Price: 78,
-  LineTotal: 88,
-  ShipDate: 88,
-  WhsCode: 42,
-  BlockNum: 82,
-  NumAtCard: 88,
-  U_PO_Notes_Intern: 140,
+  DocNum: 66,
+  CardName: 96,
+  ItemCode: 96,
+  Dscription: 104,
+  OpenQty: 58,
+  Price: 70,
+  LineTotal: 78,
+  ShipDate: 84,
+  WhsCode: 44,
+  BlockNum: 72,
+  NumAtCard: 94,
+  U_PO_Notes_Intern: 100,
+  ConfirmedDatePO: 88,
+  ShippedFrom: 72,
+  ShipMethodPO: 112,
 };
 
 const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: POR1TableProps) => {
@@ -103,7 +106,7 @@ const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: P
       : <ArrowDown className="inline ml-1 h-3 w-3" />;
   };
 
-  const thClass = "relative px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider cursor-pointer select-none hover:bg-muted/30 transition-colors";
+  const thClass = "relative px-2 py-2.5 text-left font-semibold text-xs uppercase tracking-wider cursor-pointer select-none hover:bg-muted/30 transition-colors";
 
   const ResizeHandle = ({ col }: { col: string }) => (
     <div
@@ -125,6 +128,9 @@ const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: P
           <col style={{ width: colWidths.DocNum }} />
           <col style={{ width: colWidths.NumAtCard }} />
           <col style={{ width: colWidths.ShipDate }} />
+          <col style={{ width: colWidths.ConfirmedDatePO }} />
+          <col style={{ width: colWidths.ShippedFrom }} />
+          <col style={{ width: colWidths.ShipMethodPO }} />
           <col style={{ width: colWidths.CardName }} />
           <col style={{ width: colWidths.ItemCode }} />
           <col style={{ width: colWidths.Dscription }} />
@@ -137,7 +143,7 @@ const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: P
         </colgroup>
         <thead>
           <tr className="bg-table-header text-table-header-foreground sticky top-0 z-10">
-            <th className="px-3 py-2.5 text-center" style={{ width: colWidths.checkbox }}>
+            <th className="px-2 py-2.5 text-center" style={{ width: colWidths.checkbox }}>
               <Checkbox
                 checked={allSelected && rows.length > 0}
                 onCheckedChange={onToggleAll}
@@ -152,6 +158,15 @@ const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: P
             </th>
             <th className={thClass} onClick={() => handleSort("ShipDate")}>
               Delivery Date<SortIcon col="ShipDate" /><ResizeHandle col="ShipDate" />
+            </th>
+            <th className={thClass} onClick={() => handleSort("ConfirmedDatePO")}>
+              Confirmed Date PO<SortIcon col="ConfirmedDatePO" /><ResizeHandle col="ConfirmedDatePO" />
+            </th>
+            <th className={thClass} onClick={() => handleSort("ShippedFrom")}>
+              Shipped From<SortIcon col="ShippedFrom" /><ResizeHandle col="ShippedFrom" />
+            </th>
+            <th className={thClass} onClick={() => handleSort("ShipMethodPO")}>
+              Ship Method PO<SortIcon col="ShipMethodPO" /><ResizeHandle col="ShipMethodPO" />
             </th>
             <th className={thClass} onClick={() => handleSort("CardName")}>
               Vendor<SortIcon col="CardName" /><ResizeHandle col="CardName" />
@@ -198,31 +213,34 @@ const POR1Table = ({ rows, selectedKeys, onToggle, onToggleAll, allSelected }: P
                     : "bg-table-stripe"
                 } hover:bg-table-hover`}
               >
-                <td className="px-3 py-2 text-center">
+                <td className="px-2 py-2 text-center">
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={() => onToggle(key)}
                     onClick={(e) => e.stopPropagation()}
                   />
                 </td>
-                <td className="px-3 py-2 font-mono font-medium truncate">{row.DocNum}</td>
-                <td className="px-3 py-2 font-mono text-xs truncate" title={row.NumAtCard}>{row.NumAtCard}</td>
-                <td className={`px-3 py-2 font-mono text-xs ${getDateClass(row.ShipDate)}`}>{row.ShipDate}</td>
-                <td className="px-3 py-2 truncate" title={row.CardName}>{row.CardName}</td>
-                <td className="px-3 py-2 font-mono text-xs truncate">{row.ItemCode}</td>
-                <td className="px-3 py-2 truncate" title={row.Dscription}>{row.Dscription}</td>
-                <td className="px-3 py-2 text-right font-mono">{row.OpenQty.toLocaleString()}</td>
-                <td className="px-3 py-2 text-right font-mono">{row.Price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                <td className="px-3 py-2 text-right font-mono">{row.LineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{row.WhsCode}</td>
-                <td className="px-3 py-2 font-mono text-xs truncate" title={row.BlockNum}>{row.BlockNum}</td>
-                <td className="px-3 py-2 text-xs truncate" title={row.U_PO_Notes_Intern}>{row.U_PO_Notes_Intern}</td>
+                <td className="px-2 py-2 font-mono font-medium truncate">{row.DocNum}</td>
+                <td className="px-2 py-2 font-mono text-xs truncate" title={row.NumAtCard}>{row.NumAtCard}</td>
+                <td className={`px-2 py-2 font-mono text-xs ${getDateClass(row.ShipDate)}`}>{row.ShipDate}</td>
+                <td className="px-2 py-2 font-mono text-xs truncate">{row.ConfirmedDatePO}</td>
+                <td className="px-2 py-2 text-xs truncate">{row.ShippedFrom}</td>
+                <td className="px-2 py-2 text-xs truncate" title={row.ShipMethodPO}>{row.ShipMethodPO}</td>
+                <td className="px-2 py-2 truncate" title={row.CardName}>{row.CardName}</td>
+                <td className="px-2 py-2 font-mono text-xs truncate">{row.ItemCode}</td>
+                <td className="px-2 py-2 truncate" title={row.Dscription}>{row.Dscription}</td>
+                <td className="px-2 py-2 text-right font-mono">{row.OpenQty.toLocaleString()}</td>
+                <td className="px-2 py-2 text-right font-mono">{row.Price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td className="px-2 py-2 text-right font-mono">{row.LineTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td className="px-2 py-2 font-mono text-xs text-muted-foreground">{row.WhsCode}</td>
+                <td className="px-2 py-2 font-mono text-xs truncate" title={row.BlockNum}>{row.BlockNum}</td>
+                <td className="px-2 py-2 text-xs truncate" title={row.U_PO_Notes_Intern}>{row.U_PO_Notes_Intern}</td>
               </tr>
             );
           })}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={13} className="px-3 py-12 text-center text-muted-foreground">
+              <td colSpan={16} className="px-3 py-12 text-center text-muted-foreground">
                 No open POR1 rows found matching your filter.
               </td>
             </tr>

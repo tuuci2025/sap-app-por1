@@ -113,6 +113,9 @@ const Index = () => {
         safe(r.BlockNum).includes(term) ||
         safe(r.NumAtCard).includes(term) ||
         safe(r.U_PO_Notes_Intern).includes(term) ||
+        safe(r.ShippedFrom).includes(term) ||
+        safe(r.ShipMethodPO).includes(term) ||
+        safe(r.ConfirmedDatePO).includes(term) ||
         safe(r.ShipDate).includes(term) ||
         safe(r.ShipDate?.split("T")[0]).includes(term)
     );

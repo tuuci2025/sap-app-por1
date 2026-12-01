@@ -14,6 +14,9 @@ export interface POR1Row {
   BlockNum: string;
   NumAtCard: string;
   U_PO_Notes_Intern: string;
+  ShippedFrom: string;
+  ShipMethodPO: string;
+  ConfirmedDatePO: string;
 }
 
 export interface SapUser {
