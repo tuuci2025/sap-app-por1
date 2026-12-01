@@ -15,6 +15,11 @@ $ErrorActionPreference = "Continue"
 # Frontend = the repository this script lives in.
 if (-not $FrontendDir) { $FrontendDir = Split-Path -Parent $PSScriptRoot }
 
+# The build fails when started through a shortcut/linked folder (for example a
+# Desktop link to C:\Apps\POR1), so always work from the real folder.
+$realDir = & node -e "console.log(require('fs').realpathSync(process.argv[1]))" $FrontendDir 2>$null
+if ($LASTEXITCODE -eq 0 -and $realDir) { $FrontendDir = $realDir.Trim() }
+
 # Proxy = the folder the POR1Proxy service actually runs from (set by NSSM).
 if (-not $ProxyDir) {
     $svcParams = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\POR1Proxy\Parameters" -ErrorAction SilentlyContinue
