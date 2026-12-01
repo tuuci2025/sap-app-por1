@@ -4,7 +4,7 @@
 // Reads:   Direct MSSQL (fast, read-only)
 // Writes:  SAP Service Layer PATCH (creates ADO1/ADOC audit trail)
 //
-// Location: C:\Users\jborremans\Desktop\POR1\server.js
+// Location: C:\Apps\POR1-Proxy\server.js
 // Install:  npm install express mssql cors node-fetch@2
 // Run:      node server.js
 // ──────────────────────────────────────────────────────────────

@@ -4,8 +4,8 @@
 
 $ErrorActionPreference = "Continue"
 
-$FrontendDir = "C:\Users\jborremans\Desktop\por1-frontend"
-$ProxyDir    = "C:\Users\jborremans\Desktop\POR1"
+$FrontendDir = "C:\Apps\POR1"
+$ProxyDir    = "C:\Apps\POR1-Proxy"
 $FrontendPort = 8082
 $ProxyPort    = 3001
 

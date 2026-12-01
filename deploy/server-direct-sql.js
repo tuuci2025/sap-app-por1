@@ -5,7 +5,7 @@
 // ShipDate updates go straight to POR1 via UPDATE statements.
 // ⚠️  SAP audit trail (ADO1/ADOC) is NOT generated with this approach.
 //
-// Location: C:\Users\jborremans\Desktop\POR1\server-direct-sql.js
+// Location: C:\Apps\POR1-Proxy\server-direct-sql.js
 // To revert: copy this file to server.js and restart the proxy.
 // ──────────────────────────────────────────────────────────────
 

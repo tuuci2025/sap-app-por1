@@ -8,8 +8,8 @@
 #Requires -RunAsAdministrator
 
 param(
-    [string]$FrontendDir = "C:\Users\jborremans\Desktop\por1-frontend",
-    [string]$ProxyDir    = "C:\Users\jborremans\Desktop\POR1",
+    [string]$FrontendDir = "C:\Apps\POR1",
+    [string]$ProxyDir    = "C:\Apps\POR1-Proxy",
     [int]$FrontendPort   = 8082,
     [int]$ProxyPort      = 3001,
     [string]$NssmDir     = "C:\nssm"
