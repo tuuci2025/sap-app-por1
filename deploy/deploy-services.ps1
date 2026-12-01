@@ -25,6 +25,11 @@ if (-not $ProxyDir) {
     $svcParams = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\POR1Proxy\Parameters" -ErrorAction SilentlyContinue
     if ($svcParams -and $svcParams.AppDirectory) { $ProxyDir = $svcParams.AppDirectory }
 }
+# Fallback: the proxy sits next to the app in a folder named "<app>-Proxy".
+if (-not $ProxyDir -or -not (Test-Path $ProxyDir)) {
+    $sibling = "$FrontendDir-Proxy"
+    if (Test-Path "$sibling\server.js") { $ProxyDir = $sibling }
+}
 
 if (-not (Test-Path "$FrontendDir\package.json")) {
     Write-Host "ERROR: no package.json in $FrontendDir - run this script from the app's own deploy folder." -ForegroundColor Red
