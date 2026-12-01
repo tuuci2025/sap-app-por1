@@ -14,6 +14,16 @@ param(
 
 $ErrorActionPreference = "Continue"
 
+# Restarting services needs administrator rights. Without them the restart is
+# refused and the old proxy keeps running, so stop before changing anything.
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$isAdmin = ([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    Write-Host "ERROR: this window is not running as Administrator, so the services cannot be restarted." -ForegroundColor Red
+    Write-Host "Close it, right-click PowerShell, choose 'Run as administrator' and run this script again." -ForegroundColor Red
+    exit 1
+}
+
 # Finds the Windows service that owns the process listening on a port.
 # Services may run node through NSSM or a .cmd file, so walk up the parent
 # processes until one of them is a service.
@@ -95,10 +105,16 @@ if ($proxySource -ieq $proxyTarget) {
 
 Write-Host "`n[5/5] Restarting services..." -ForegroundColor Yellow
 $restarted = @()
+$failed = @()
 foreach ($svcName in @($ProxyService, $FrontendService)) {
-    if ($svcName -and $restarted -notcontains $svcName) {
-        Restart-Service $svcName -Force
-        $restarted += $svcName
+    if ($svcName -and $restarted -notcontains $svcName -and $failed -notcontains $svcName) {
+        try {
+            Restart-Service $svcName -Force -ErrorAction Stop
+            $restarted += $svcName
+        } catch {
+            $failed += $svcName
+            Write-Host "ERROR: could not restart service '$svcName': $($_.Exception.Message)" -ForegroundColor Red
+        }
     }
 }
 if (-not $ProxyService -or -not $FrontendService) {
@@ -125,4 +141,8 @@ if ($health) {
     Write-Host "Proxy health check FAILED: nothing answers on http://localhost:3001/api/health" -ForegroundColor Red
 }
 
+if ($failed.Count -gt 0 -or -not $ProxyService -or -not $FrontendService -or -not $health) {
+    Write-Host "`nDeployment NOT complete - the new code is on disk, but not every service was restarted (see the errors above).`n" -ForegroundColor Red
+    exit 1
+}
 Write-Host "`nDeployment complete - http://10.1.0.88:8082 (hard refresh Ctrl+F5)`n" -ForegroundColor Cyan
